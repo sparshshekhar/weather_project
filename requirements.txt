@@ -1,0 +1,11 @@
+requests
+pandas
+numpy
+geopandas
+shapely
+earthengine-api
+geemap
+matplotlib
+folium
+scikit-learn
+xgboost

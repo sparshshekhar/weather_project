@@ -1,0 +1,23 @@
+# Secrets — your real config.py has API keys, never commit it.
+# Commit config.example.py instead (template with placeholders).
+src/utils/config.py
+.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Data — regenerable via the pipeline scripts, keep the repo lean.
+# (See README for how to regenerate everything from scratch.)
+data/raw/
+data/processed/
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# OS/editor cruft
+.DS_Store
+.vscode/
+.idea/
