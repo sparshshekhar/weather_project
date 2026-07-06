@@ -63,7 +63,38 @@ def check_merge_losses():
     print()
 
 
+def check_forecast_static_features():
+    """Checks which cities in forecast_features.csv are missing static
+    geographic features (elevation, coastal distance, land cover) — these
+    typically only cover the current seed_districts.csv list, while
+    weather_all.csv may still contain legacy cities from earlier runs."""
+    path = os.path.join(PROCESSED_DATA_DIR, "forecast_features.csv")
+    if not os.path.exists(path):
+        return
+
+    df = pd.read_csv(path)
+    static_cols = [
+        c for c in ["elevation_m", "distance_to_coast_km", "pct_forest", "pct_urban"]
+        if c in df.columns
+    ]
+    if not static_cols:
+        return
+
+    print("=" * 60)
+    print("FORECAST FEATURES — static feature coverage check")
+    print("=" * 60)
+    print(f"Total cities in forecast_features.csv: {df['city'].nunique()}")
+
+    missing_static = df[df[static_cols].isna().any(axis=1)]
+    missing_cities = sorted(missing_static["city"].unique())
+    print(f"Cities missing at least one static feature: {len(missing_cities)}")
+    if missing_cities:
+        print(f"  {missing_cities}")
+    print()
+
+
 def main():
+    check_forecast_static_features()
     check_merge_losses()
 
     path = os.path.join(PROCESSED_DATA_DIR, "heat_island_features.csv")

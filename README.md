@@ -46,6 +46,36 @@ These are legitimately hard cases with few similar training examples,
 not a bug — a good example of honest model evaluation surfacing where a
 model's blind spots are, rather than hiding behind an aggregate score.
 
+## 7-day temperature forecasting (current)
+
+A separate, complementary model: predicts max temperature **7 days
+ahead**, as ONE global model covering all 121 districts (not one model
+per city) — using only weather history you'd realistically have access
+to (no future data), validated with a **time-based split** (train on
+Jan 2023–Aug 2024, test on Sep–Dec 2024 — never a random split, which
+would leak future information).
+
+Benchmarked against two classic forecasting baselines, since beating
+"assume next week looks like today" is a real bar, not a strawman:
+
+| Model                | MAE        | RMSE       | R²       |
+| -------------------- | ---------- | ---------- | -------- |
+| Persistence (naive)  | 1.84°C     | 2.42°C     | 0.84     |
+| Smoothed Persistence | 1.69°C     | 2.19°C     | 0.87     |
+| XGBoost              | **1.44°C** | **1.89°C** | **0.90** |
+
+~22% MAE reduction over the naive baseline. Recent temperature trend
+(7/3/14-day rolling averages) dominates feature importance here — a
+useful contrast with Module 1, where static geography (elevation, land
+cover) dominated instead. Same features, very different jobs: short-term
+forecasting is about momentum, heat island intensity is about place.
+
+**Known limitation:** hardest to forecast in Kashmir valley districts
+(Pulwama, Srinagar, Anantnag) and the Thar desert (Jaisalmer) — both
+regions have genuinely higher week-to-week temperature volatility, so
+this is an honest reflection of harder-to-predict local climate
+patterns rather than a modeling gap.
+
 ## Setup
 
 ```bash
@@ -94,8 +124,12 @@ python src\pipelines\08_fetch_landcover.py
 # 6. Build the modeling table
 python src\features\build_heat_features.py
 
-# 7. Train + evaluate (leave-one-city-out cross-validation)
+# 7. Train + evaluate Module 1 (leave-one-city-out cross-validation)
 python src\models\train_heat_island_model.py
+
+# 8. 7-day temperature forecasting (reuses data from steps above, no new fetching)
+python src\features\build_forecast_features.py
+python src\models\train_forecast_model.py
 ```
 
 All satellite/weather pipelines are **resumable** — safe to stop and
@@ -112,9 +146,10 @@ python src\pipelines\06_diagnose_missing_data.py
 - [x] Data pipelines: district boundaries, weather, pollution, satellite LST/aerosol
 - [x] Feature engineering: elevation, land cover composition, coastal distance
 - [x] Module 1: Urban Heat Island model (XGBoost, R²=0.53, leave-city-out validated)
+- [x] 7-day temperature forecasting (XGBoost, R²=0.90, beats naive baselines)
 - [ ] Module 2: AQI/PM2.5 prediction for unmonitored locations
 - [ ] Module 3: Rainfall nowcasting (ConvLSTM on satellite image sequences)
-- [ ] Combined dashboard (Streamlit/Folium map of India with all three layers)
+- [ ] Combined dashboard (Streamlit/Folium map of India with all layers)
 
 ## Project structure
 
